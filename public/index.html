@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Looch - Мессенджер</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="server-header">
+                <h2>💬 Looch</h2>
+                <div class="header-buttons">
+                    <button class="create-channel-btn" id="createChannelBtn" title="Create Channel">+</button>
+                    <button class="channel-settings-btn" id="channelSettingsBtn" title="Channel Settings" style="display: none;">⚙️</button>
+                </div>
+            </div>
+            
+            <div class="channels">
+                <div class="channel-section">
+                    <h3>Channels</h3>
+                    <div class="channel-list" id="channelList">
+                        <!-- Channels will be loaded dynamically -->
+                    </div>
+                </div>
+                <div class="channel-section">
+                    <h3>Friends</h3>
+                    <button class="add-friend-btn" id="addFriendBtn" title="Add Friend">👥</button>
+                    <div class="friends-list" id="friendsList">
+                        <!-- Friends will be loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="user-panel">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar"></div>
+                    <div class="user-details">
+                        <span id="username">Guest</span>
+                        <div class="user-status">
+                            <span class="status-indicator" id="emailStatus" title="Email not verified">📧</span>
+                            <span class="status-indicator" id="phoneStatus" title="Phone not verified">📱</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="create-call-btn" id="createCallBtn" title="Start Call">📞</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Chat Header -->
+            <div class="chat-header">
+                <h3 id="channelTitle"># general</h3>
+                <div class="header-actions">
+                    <div class="online-count">
+                        <span id="onlineUsers">0</span> online
+                    </div>
+                    <button class="call-action-btn" id="activeCallBtn" style="display: none;">
+                        <span id="callStatus">📞 Active Call</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Messages Area -->
+            <div class="messages-container" id="messagesContainer">
+                <div class="welcome-message">
+                    <h2>Добро пожаловать в Looch!</h2>
+                    <p>This is the start of the #general channel.</p>
+                </div>
+            </div>
+
+            <!-- Typing Indicator -->
+            <div class="typing-indicator" id="typingIndicator"></div>
+
+            <!-- Message Input -->
+            <div class="message-input-container">
+                <input 
+                    type="text" 
+                    id="messageInput" 
+                    placeholder="Type a message..."
+                    autocomplete="off"
+                >
+                <button id="sendButton">Send</button>
+            </div>
+        </div>
+
+        <!-- Call UI -->
+        <div class="call-ui hidden" id="callUI">
+            <div class="call-header">
+                <h3 id="callTitle">Voice Call</h3>
+                <button class="close-call-btn" id="closeCallBtn">✕</button>
+            </div>
+            <div class="call-participants" id="callParticipants">
+                <!-- Participants will be shown here -->
+            </div>
+            <div class="call-controls">
+                <button class="call-control-btn mute" id="muteBtn">🔇</button>
+                <button class="call-control-btn video" id="videoBtn">📹</button>
+                <button class="call-control-btn leave" id="leaveCallBtn">Leave</button>
+            </div>
+            <video id="localVideo" autoplay muted playsinline></video>
+            <div id="remoteVideos"></div>
+        </div>
+
+        <!-- Login Modal -->
+        <div class="modal" id="authModal">
+            <div class="modal-content">
+                <div class="auth-tabs">
+                    <button class="tab-btn active" data-tab="login">Login</button>
+                    <button class="tab-btn" data-tab="register">Register</button>
+                </div>
+
+                <!-- Login Form -->
+                <div class="auth-form active" id="loginForm">
+                    <h2>Welcome Back!</h2>
+                    <input type="text" id="loginUsername" placeholder="Username..." autocomplete="off">
+                    <input type="password" id="loginPassword" placeholder="Password..." autocomplete="off">
+                    <button id="loginButton">Login</button>
+                    <div class="error-message" id="loginError"></div>
+                </div>
+
+                <!-- Register Form -->
+                <div class="auth-form" id="registerForm">
+                    <h2>Create Account</h2>
+                    <input type="text" id="regUsername" placeholder="Username..." autocomplete="off" required>
+                    <input type="email" id="regEmail" placeholder="Email (optional)..." autocomplete="off">
+                    <input type="tel" id="regPhone" placeholder="Phone (optional)..." autocomplete="off">
+                    <input type="password" id="regPassword" placeholder="Password..." autocomplete="off" required>
+                    <button id="registerButton">Register</button>
+                    <div class="error-message" id="registerError"></div>
+                    <div class="info-message" id="registerInfo"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Verification Modal -->
+        <div class="modal hidden" id="verificationModal">
+            <div class="modal-content">
+                <h2>Verify Your Account</h2>
+                <p id="verificationText">Enter your verification code</p>
+                <div class="verification-section">
+                    <div class="verify-item" id="emailVerify">
+                        <label>Email Verification</label>
+                        <input type="text" id="emailCode" placeholder="Enter 6-digit code..." maxlength="6">
+                        <button id="verifyEmailBtn">Verify Email</button>
+                        <button class="resend-btn" id="resendEmailBtn">Resend Code</button>
+                    </div>
+                    <div class="verify-item" id="phoneVerify">
+                        <label>Phone Verification</label>
+                        <input type="text" id="phoneCode" placeholder="Enter 6-digit code..." maxlength="6">
+                        <button id="verifyPhoneBtn">Verify Phone</button>
+                        <button class="resend-btn" id="resendPhoneBtn">Resend Code</button>
+                    </div>
+                </div>
+                <button id="skipVerificationBtn">Skip for Now</button>
+            </div>
+        </div>
+
+        <!-- Create Channel Modal -->
+        <div class="modal hidden" id="createChannelModal">
+            <div class="modal-content">
+                <h2>Create New Channel</h2>
+                <input type="text" id="channelNameInput" placeholder="Channel name (e.g., music, tech)..." autocomplete="off">
+                <input type="text" id="channelDescInput" placeholder="Description (optional)..." autocomplete="off">
+                <button id="createChannelSubmit">Create Channel</button>
+                <div class="error-message" id="channelError"></div>
+            </div>
+        </div>
+
+        <!-- Channel Settings Modal -->
+        <div class="modal hidden" id="channelSettingsModal">
+            <div class="modal-content">
+                <h2>Channel Settings</h2>
+                <div class="channel-avatar-preview" id="channelAvatarPreview"></div>
+                <input type="file" id="channelAvatarInput" accept="image/*" style="display: none;">
+                <button id="uploadAvatarBtn">Upload Avatar</button>
+                <input type="text" id="channelSettingsName" placeholder="Channel name..." autocomplete="off">
+                <input type="text" id="channelSettingsDesc" placeholder="Description..." autocomplete="off">
+                <button id="saveChannelSettings">Save Changes</button>
+                <button id="cancelChannelSettings">Cancel</button>
+                <div class="error-message" id="channelSettingsError"></div>
+            </div>
+        </div>
+
+        <!-- Add Friend Modal -->
+        <div class="modal hidden" id="addFriendModal">
+            <div class="modal-content">
+                <h2>Add Friend</h2>
+                <input type="text" id="friendSearchInput" placeholder="Search by username or email..." autocomplete="off">
+                <div class="search-results" id="searchResults"></div>
+                <div class="error-message" id="friendError"></div>
+            </div>
+        </div>
+
+        <!-- Friend Requests Modal -->
+        <div class="modal hidden" id="friendRequestsModal">
+            <div class="modal-content">
+                <h2>Friend Requests</h2>
+                <div class="requests-list" id="requestsList"></div>
+            </div>
+        </div>
+
+        <!-- Call Invitation Modal -->
+        <div class="modal hidden" id="callInviteModal">
+            <div class="modal-content">
+                <h2>Incoming Call</h2>
+                <p id="callInviteText"></p>
+                <div class="call-invite-actions">
+                    <button class="accept-call-btn" id="acceptCallBtn">Accept</button>
+                    <button class="reject-call-btn" id="rejectCallBtn">Reject</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="script.js"></script>
+    <script src="friends.js"></script>
+</body>
+</html>
